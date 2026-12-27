@@ -1,0 +1,188 @@
+{
+  "email": {
+    "task": "Email Phishing Detection",
+    "dataset_size": 201921,
+    "split_sizes": {
+      "train": 141344,
+      "val": 30288,
+      "test": 30289
+    },
+    "champion": "CalibratedLinearSVC",
+    "validation_results": [
+      {
+        "model": "ComplementNB",
+        "accuracy": 0.967479,
+        "precision": 0.969403,
+        "recall": 0.960231,
+        "f1": 0.964795,
+        "roc_auc": 0.99407,
+        "confusion_matrix": [
+          [
+            15806,
+            426
+          ],
+          [
+            559,
+            13497
+          ]
+        ],
+        "eval_seconds": 143.347,
+        "train_seconds": 421.97
+      },
+      {
+        "model": "LogisticRegression",
+        "accuracy": 0.988444,
+        "precision": 0.984928,
+        "recall": 0.990253,
+        "f1": 0.987583,
+        "roc_auc": 0.999143,
+        "confusion_matrix": [
+          [
+            16019,
+            213
+          ],
+          [
+            137,
+            13919
+          ]
+        ],
+        "eval_seconds": 140.247,
+        "train_seconds": 451.65
+      },
+      {
+        "model": "CalibratedLinearSVC",
+        "accuracy": 0.990524,
+        "precision": 0.988644,
+        "recall": 0.990965,
+        "f1": 0.989803,
+        "roc_auc": 0.999259,
+        "confusion_matrix": [
+          [
+            16072,
+            160
+          ],
+          [
+            127,
+            13929
+          ]
+        ],
+        "eval_seconds": 141.004,
+        "train_seconds": 551.05
+      }
+    ],
+    "test_results": {
+      "model": "CalibratedLinearSVC",
+      "accuracy": 0.991119,
+      "precision": 0.989006,
+      "recall": 0.99189,
+      "f1": 0.990446,
+      "roc_auc": 0.999302,
+      "confusion_matrix": [
+        [
+          16077,
+          155
+        ],
+        [
+          114,
+          13943
+        ]
+      ],
+      "eval_seconds": 137.776
+    },
+    "model_path": "d:\\AI-Phishing-Detection\\Dataset\\models\\email_phishing_model.pkl",
+    "model_size_mb": 3.08
+  },
+  "sms": {
+    "task": "Message / SMS Phishing Detection",
+    "dataset_size": 24385,
+    "split_sizes": {
+      "train": 17069,
+      "val": 3658,
+      "test": 3658
+    },
+    "champion": "CalibratedLinearSVC",
+    "validation_results": [
+      {
+        "model": "ComplementNB",
+        "accuracy": 0.995353,
+        "precision": 0.990333,
+        "recall": 0.991398,
+        "f1": 0.990865,
+        "roc_auc": 0.999679,
+        "confusion_matrix": [
+          [
+            2719,
+            9
+          ],
+          [
+            8,
+            922
+          ]
+        ],
+        "eval_seconds": 0.835,
+        "train_seconds": 2.36
+      },
+      {
+        "model": "LogisticRegression",
+        "accuracy": 0.997266,
+        "precision": 0.997835,
+        "recall": 0.991398,
+        "f1": 0.994606,
+        "roc_auc": 0.999976,
+        "confusion_matrix": [
+          [
+            2726,
+            2
+          ],
+          [
+            8,
+            922
+          ]
+        ],
+        "eval_seconds": 0.807,
+        "train_seconds": 2.81
+      },
+      {
+        "model": "CalibratedLinearSVC",
+        "accuracy": 0.998086,
+        "precision": 0.998919,
+        "recall": 0.993548,
+        "f1": 0.996226,
+        "roc_auc": 0.999984,
+        "confusion_matrix": [
+          [
+            2727,
+            1
+          ],
+          [
+            6,
+            924
+          ]
+        ],
+        "eval_seconds": 0.857,
+        "train_seconds": 3.01
+      }
+    ],
+    "test_results": {
+      "model": "CalibratedLinearSVC",
+      "accuracy": 0.99672,
+      "precision": 0.997831,
+      "recall": 0.989247,
+      "f1": 0.993521,
+      "roc_auc": 0.998845,
+      "confusion_matrix": [
+        [
+          2726,
+          2
+        ],
+        [
+          10,
+          920
+        ]
+      ],
+      "eval_seconds": 0.745
+    },
+    "model_path": "d:\\AI-Phishing-Detection\\Dataset\\models\\sms_phishing_model.pkl",
+    "model_size_mb": 0.86
+  }
+}

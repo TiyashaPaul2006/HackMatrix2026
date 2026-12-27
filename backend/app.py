@@ -34,6 +34,14 @@ except ImportError:
     except ImportError:
         from src.predict import PhishingDetector
 
+try:
+    from ml.src.text_detector import TextThreatDetector
+except ImportError:
+    try:
+        from text_detector import TextThreatDetector
+    except ImportError:
+        from src.text_detector import TextThreatDetector
+
 
 app = FastAPI(
     title="AI-Powered Web Threat Detection & Digital Trust Intelligence API",
@@ -61,6 +69,13 @@ try:
 except Exception as e:
     print(f"Warning: PhishingDetector could not be initialized at import: {e}")
     detector = None
+
+try:
+    text_detector = TextThreatDetector()
+    print("TextThreatDetector (Email & SMS) initialized successfully.")
+except Exception as e:
+    print(f"Warning: TextThreatDetector could not be initialized at import: {e}")
+    text_detector = None
 
 
 # =====================================================================
@@ -110,6 +125,33 @@ class FullScanResponse(BaseModel):
     score_breakdown: Dict[str, Any]
     shap_explanation: Optional[List[Dict[str, Any]]] = None
     key_findings: List[str]
+    scan_time_ms: float
+
+
+class EmailScanRequest(BaseModel):
+    subject: Optional[str] = ""
+    sender: Optional[str] = ""
+    body: str = Field(..., min_length=3)
+
+
+class MessageScanRequest(BaseModel):
+    message: str = Field(..., min_length=2)
+
+
+class TextScanResponse(BaseModel):
+    channel: str
+    prediction: str
+    label: int
+    confidence: float
+    phishing_probability: float
+    legitimate_probability: float
+    trust_score: int
+    max_score: int
+    verdict: str
+    risk_level: str
+    badge_color: str
+    red_flags: List[str]
+    embedded_urls: List[Dict[str, Any]]
     scan_time_ms: float
 
 
@@ -315,6 +357,38 @@ def full_digital_trust_scan(payload: URLPredictionRequest):
         shap_explanation=ml_res.get("shap_explanation", []),
         key_findings=trust_assessment["key_findings"],
         scan_time_ms=elapsed_ms
+    )
+
+
+@app.post("/scan/email", response_model=TextScanResponse, tags=["Email & Message Detection"])
+def scan_email(payload: EmailScanRequest):
+    """
+    Analyze an email (subject, optional sender, and body) for phishing.
+    Combines the trained Email ML model, embedded URL scanning via XGBoost, and header/urgency heuristics.
+    """
+    global text_detector, detector
+    if text_detector is None or text_detector.email_model is None:
+        raise HTTPException(status_code=503, detail="Email phishing model is not loaded.")
+    return text_detector.predict_email(
+        body=payload.body,
+        subject=payload.subject or "",
+        sender=payload.sender or "",
+        url_detector=detector,
+    )
+
+
+@app.post("/scan/message", response_model=TextScanResponse, tags=["Email & Message Detection"])
+def scan_message(payload: MessageScanRequest):
+    """
+    Analyze an SMS, WhatsApp, or chat message for smishing/phishing.
+    Combines the trained SMS ML model, embedded URL scanning via XGBoost, and red-flag heuristics.
+    """
+    global text_detector, detector
+    if text_detector is None or text_detector.sms_model is None:
+        raise HTTPException(status_code=503, detail="SMS phishing model is not loaded.")
+    return text_detector.predict_message(
+        message=payload.message,
+        url_detector=detector,
     )
 
 

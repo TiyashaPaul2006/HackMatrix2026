@@ -127,12 +127,60 @@ export async function auditHeaders(rawUrl) {
   });
 }
 
+/**
+ * Email Phishing Detection scan.
+ */
+export async function scanEmail({ subject = '', sender = '', body = '' }) {
+  const cleanBody = (body || '').trim();
+  if (!cleanBody) {
+    throw new Error('Please enter the email body content to analyze.');
+  }
+
+  const startTime = performance.now();
+  const data = await fetchWithTimeout('/scan/email', {
+    method: 'POST',
+    body: JSON.stringify({
+      subject: (subject || '').trim(),
+      sender: (sender || '').trim(),
+      body: cleanBody,
+    }),
+  });
+
+  return {
+    ...data,
+    clientLatency: `${(performance.now() - startTime).toFixed(0)} ms`,
+  };
+}
+
+/**
+ * Message / SMS Phishing (Smishing) Detection scan.
+ */
+export async function scanMessage(rawMessage) {
+  const cleanMsg = (rawMessage || '').trim();
+  if (!cleanMsg) {
+    throw new Error('Please enter a message or SMS text to analyze.');
+  }
+
+  const startTime = performance.now();
+  const data = await fetchWithTimeout('/scan/message', {
+    method: 'POST',
+    body: JSON.stringify({ message: cleanMsg }),
+  });
+
+  return {
+    ...data,
+    clientLatency: `${(performance.now() - startTime).toFixed(0)} ms`,
+  };
+}
+
 export default {
   checkApiHealth,
   scanUrl,
   predictUrl,
   validateSsl,
   auditHeaders,
+  scanEmail,
+  scanMessage,
   API_BASE_URL,
 };
 
