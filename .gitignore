@@ -22,12 +22,16 @@ build/
 !/ml/models/best_model.pkl
 !/ml/models/preprocessing_pipeline.pkl
 !/ml/models/feature_metadata.json
+!/ml/models/email_phishing_model.pkl
+!/ml/models/sms_phishing_model.pkl
 *.zip
 *.h5
 *.parquet
 *.pkl
 !/ml/models/best_model.pkl
 !/ml/models/preprocessing_pipeline.pkl
+!/ml/models/email_phishing_model.pkl
+!/ml/models/sms_phishing_model.pkl
 
 # =====================
 # Datasets (Raw, Extracted, and Processed)
