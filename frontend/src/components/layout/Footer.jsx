@@ -20,7 +20,7 @@ export const Footer = () => {
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="w-4 h-4 text-[#06B6D4]" />
             <span className="font-display font-bold text-sm tracking-wider text-white">
-              CYBER SENTINEL
+              PHISHGUARD AI
             </span>
           </div>
           <p className="text-[#94A3B8] leading-relaxed max-w-sm">
@@ -87,7 +87,7 @@ export const Footer = () => {
 
       {/* Bottom Legal / Palette Bar */}
       <div className="max-w-5xl mx-auto border-t border-[#1E293B] pt-6 flex flex-wrap justify-between items-center text-[11px] text-[#64748B]">
-        <div>© 2026 Cyber Sentinel • HackMatrix</div>
+        <div>© 2026 PhishGuard AI • HackMatrix</div>
         <div className="font-mono tracking-wider">
           OBSIDIAN SLATE / NEON THREAT SPECTRUM
         </div>

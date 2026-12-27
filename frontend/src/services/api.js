@@ -1,5 +1,5 @@
 /**
- * Cyber Sentinel - Centralized API Service
+ * PhishGuard AI - Centralized API Service
  * Connects React frontend with the FastAPI backend.
  * Provides unified scanning, ML inference, SSL checks, and health endpoints.
  */

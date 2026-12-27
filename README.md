@@ -1,6 +1,6 @@
 # PhishGuard AI — AI-Powered Web Threat Detection & Digital Trust Intelligence
 
-> An explainable cybersecurity platform that classifies phishing URLs in real time using machine learning, combined with SSL/TLS certificate validation, security header auditing, and a 0–100 Digital Trust Score — deployed as a full-stack React + FastAPI application.
+> An explainable cybersecurity platform that classifies phishing URLs, malicious emails, and smishing/SMS messages in real time using machine learning, combined with SSL/TLS certificate validation, security header auditing, and a 0–100 Digital Trust Score — deployed as a full-stack React + FastAPI application.
 
 ---
 
@@ -16,19 +16,22 @@ This project addresses the problem through URL-based machine-learning classifica
 
 ## 3. Solution
 
-The platform is designed around four complementary capabilities:
+The platform is designed around five complementary capabilities:
 
 1. **AI-powered URL threat detection** — extracts 16 lexical and structural features from a URL and uses trained Random Forest and XGBoost models to classify it as legitimate or phishing.
 2. **Explainable AI** — uses SHAP (TreeExplainer) feature attributions to explain which URL characteristics influenced a prediction, displayed as an interactive waterfall chart.
-3. **Website security assessment** — passive checks of HTTP security headers, including HSTS, CSP, X-Frame-Options, and MIME protection.
-4. **SSL/TLS validation and digital trust** — full certificate-inspection module (expiry, issuer, cipher, protocol, SAN) combined into a calibrated 0–100 Digital Trust Score.
+3. **Email & Message (SMS/Smishing) threat detection** — uses dedicated TF-IDF + `CalibratedLinearSVC` pipelines trained on 201,921 emails and 24,385 SMS messages, combined with embedded URL cross-checking via XGBoost and urgency/credential/sender-spoofing heuristics.
+4. **Website security assessment** — passive checks of HTTP security headers, including HSTS, CSP, X-Frame-Options, and MIME protection.
+5. **SSL/TLS validation and digital trust** — full certificate-inspection module (expiry, issuer, cipher, protocol, SAN) combined into a calibrated 0–100 Digital Trust Score.
 
 ### Dataset and Evaluation
 
 | Dataset | Samples | Role | Label Convention |
 | :--- | :--- | :--- | :--- |
-| `LegitPhish_Cleaned.csv` | 100,872 | Primary training and test dataset | `0` = Legitimate (37,380); `1` = Phishing (63,492) |
-| `PhiUSIIL_Phishing.csv` | 234,205 | Independent cross-dataset benchmark source | `0` = Legitimate (134,849); `1` = Phishing (99,356) |
+| `LegitPhish_Cleaned.csv` | 100,872 | Primary URL training and test dataset | `0` = Legitimate (37,380); `1` = Phishing (63,492) |
+| `PhiUSIIL_Phishing.csv` | 234,205 | Independent cross-dataset URL benchmark | `0` = Legitimate (134,849); `1` = Phishing (99,356) |
+| `email_cleaned.parquet` | 201,921 | Email phishing training and test dataset (`seven-phishing-email-datasets`) | `0` = Legitimate (108,212); `1` = Phishing (93,709) |
+| `sms_cleaned.csv` | 24,385 | SMS/Smishing training and test dataset (`CloveAI/india-spam-sms` + UCI SMS) | `0` = Legitimate (18,185); `1` = Malicious/Smishing (6,200) |
 
 The datasets share 36,944 normalized URLs and were not concatenated. The project uses a strict group-aware domain split with zero domain overlap between train, validation, and test sets. Reported result: **99.96% accuracy and 99.99% phishing recall**.
 
@@ -45,6 +48,13 @@ The datasets share 36,944 normalized URLs and were not concatenated. The project
 
 For independent PhiUSIIL evaluation: **ROC-AUC 0.9980**, **PR-AUC 0.9986**, and **100.00% legitimate specificity** (0 false alarms among 5,000 legitimate URLs).
 
+#### Email & Message (SMS/Smishing) Held-Out Test Evaluation (`CalibratedLinearSVC`)
+
+| Task | Test Samples | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Email Phishing** | 30,289 | **99.11%** | 98.90% | 99.19% | **99.04%** | **0.9993** |
+| **Message / SMS (Smishing)** | 3,658 | **99.67%** | 99.78% | 98.92% | **99.35%** | **0.9988** |
+
 > These are dataset evaluation results, not a guarantee of real-world detection performance. SHAP plots and evaluation outputs are stored in `ml/results/`.
 
 ---
@@ -58,7 +68,7 @@ For independent PhiUSIIL evaluation: **ROC-AUC 0.9980**, **PR-AUC 0.9986**, and 
 - **GitHub repository:** [https://github.com/TiyashaPaul2006/HackMatrix2026](https://github.com/TiyashaPaul2006/HackMatrix2026)
 
 ### Hero — Full Digital Trust Scan Interface
-![Cyber Sentinel Hero — Full Trust Scan with Digital Trust Score](docs/images/screenshot-hero.jpg)
+![PhishGuard AI Hero — Full Trust Scan with Digital Trust Score](docs/images/screenshot-hero.jpg)
 
 ### ML Threat Assessment & SHAP Explainability Panel
 ![ML Scan Results with SHAP Feature Attribution](docs/images/screenshot-scan-results.jpg)
@@ -190,6 +200,8 @@ npm run dev
 | `GET` | `/health` | Health check — confirms backend is live and model is loaded |
 | `GET` | `/` | Service metadata (version, model, features count) |
 | `POST` | `/scan` | **Full Digital Trust Scan**: ML + SSL/TLS + Security Headers + Trust Score |
+| `POST` | `/scan/email` | **Email Phishing Scan**: Email ML model + embedded URL cross-check + red-flag heuristics |
+| `POST` | `/scan/message` | **Message / SMS Scan**: SMS/Smishing ML model + embedded URL cross-check + red-flag heuristics |
 | `POST` | `/predict` | Real-time ML-only threat classification with SHAP |
 | `POST` | `/predict/batch` | Classify a batch of URLs |
 | `POST` | `/ssl` | SSL/TLS certificate validation and risk audit |
@@ -257,7 +269,7 @@ The project utilised generative AI developer tools (Google Antigravity / Claude 
 ```text
 HackMatrix2026/
 │
-├── frontend/                               # React + Vite frontend (Cyber Sentinel UI)
+├── frontend/                               # React + Vite frontend (PhishGuard AI UI)
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── backgrounds/                # WebGL / animated backgrounds
@@ -300,12 +312,17 @@ HackMatrix2026/
 ├── ml/                                     # Machine learning pipeline
 │   ├── src/
 │   │   ├── predict.py                      # PhishingDetector class + SHAP inference
+│   │   ├── text_detector.py                # Unified Email & SMS threat detector + URL cross-check
 │   │   ├── feature_extraction.py           # 16-feature URL extractor
-│   │   ├── train.py                        # Model training script
+│   │   ├── prepare_text_datasets.py        # Email & SMS cleaning and deduplication pipeline
+│   │   ├── train.py                        # URL model training script
+│   │   ├── train_text_models.py            # Email & SMS model training script
 │   │   ├── evaluate_phiusiil.py            # Cross-dataset benchmark
 │   │   └── ssl_validator.py                # (legacy — primary is certificates/)
 │   ├── models/                             # Inference artifacts (tracked in Git)
-│   │   ├── best_model.pkl                  # Champion XGBoost model
+│   │   ├── best_model.pkl                  # Champion XGBoost URL model
+│   │   ├── email_phishing_model.pkl        # Champion CalibratedLinearSVC Email model (3.08 MB)
+│   │   ├── sms_phishing_model.pkl          # Champion CalibratedLinearSVC SMS model (0.86 MB)
 │   │   ├── preprocessing_pipeline.pkl      # Fitted scaler / transformer
 │   │   └── feature_metadata.json           # Feature names and expected order
 │   ├── notebooks/
@@ -322,7 +339,8 @@ HackMatrix2026/
 │       ├── phiusiil_generalization_curves.png
 │       ├── phiusiil_confusion_matrix.png
 │       ├── classification_report.txt
-│       └── evaluation_metrics.json
+│       ├── evaluation_metrics.json
+│       └── text_models_evaluation.json
 │
 ├── certificates/                           # SSL/TLS Certificate Validation Engine
 │   ├── ssl_validator.py                    # Full certificate inspection module
@@ -358,8 +376,10 @@ HackMatrix2026/
 - Complete SSL/TLS Certificate Validation Engine (`certificates/ssl_validator.py`) — SSRF defense, 18/18 pytest tests passing.
 - Automated Web Security Assessment Engine (`security/security_headers.py`) — HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy.
 - Calibrated 0–100 Digital Trust Scoring Engine (`backend/trust_score.py`).
-- FastAPI backend with endpoints: `/scan`, `/predict`, `/predict/batch`, `/ssl`, `/headers`, `/health`.
-- React 18 frontend with full scan results dashboard — prediction, SHAP waterfall, SSL details, header audit, trust score gauge.
+- FastAPI backend with endpoints: `/scan`, `/scan/email`, `/scan/message`, `/predict`, `/predict/batch`, `/ssl`, `/headers`, `/health`.
+- **Email Phishing Detection** (`ml/src/text_detector.py`, `ml/models/email_phishing_model.pkl`) — 99.11% test accuracy on 201,921 cleaned emails, with embedded URL scanning and sender/urgency heuristics.
+- **Message / SMS Phishing (Smishing) Detection** (`ml/models/sms_phishing_model.pkl`) — 99.67% test accuracy on 24,385 cleaned messages, with embedded URL cross-checking.
+- React 18 frontend (**PhishGuard AI**) with multi-channel scanner tabs (URL, Email, Message/SMS) and full scan results dashboard — prediction, SHAP waterfall, SSL details, header audit, trust score gauge.
 - Full-stack integration: frontend ↔ FastAPI ↔ XGBoost + SSL + headers + trust score.
 - Full test suite: **28 tests passing** (backend, SSL, headers, full scan flow).
 - **Deployed live**: backend on Render, frontend on Vercel.

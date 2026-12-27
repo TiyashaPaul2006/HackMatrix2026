@@ -21,7 +21,7 @@ export const Navbar = () => {
           <ShieldCheck className="w-4 h-4 text-[#06B6D4]" />
         </div>
         <span className="font-display font-bold text-sm tracking-wider text-[#F8FAFC]">
-          CYBER SENTINEL
+          PHISHGUARD AI
         </span>
       </div>
 
